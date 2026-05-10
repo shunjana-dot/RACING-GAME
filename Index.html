@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Top Down Racing Game</title>
+    <style>
+        body {
+            text-align: center;
+            background: lightgray;
+        }
+
+        canvas {
+            background: black;
+            display: block;
+            margin: auto;
+            border: 2px solid white;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Top Down Racing Game</h2>
+<canvas id="gameCanvas" width="400" height="600"></canvas>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+let player = {
+    x: 170,
+    y: 500,
+    width: 60,
+    height: 80,
+    speed: 20
+};
+
+let enemy = {
+    x: Math.random() * 340,
+    y: -100,
+    width: 60,
+    height: 80,
+    speed: 5
+};
+
+let score = 0;
+
+document.addEventListener("keydown", movePlayer);
+
+function movePlayer(e) {
+    if (e.key === "ArrowLeft" && player.x > 0) {
+        player.x -= player.speed;
+    }
+    if (e.key === "ArrowRight" && player.x < 340) {
+        player.x += player.speed;
+    }
+}
+
+function drawPlayer() {
+    ctx.fillStyle = "blue";
+    ctx.fillRect(player.x, player.y, player.width, player.height);
+}
+
+function drawEnemy() {
+    ctx.fillStyle = "red";
+    ctx.fillRect(enemy.x, enemy.y, enemy.width, enemy.height);
+}
+
+function collision() {
+    if (
+        player.x < enemy.x + enemy.width &&
+        player.x + player.width > enemy.x &&
+        player.y < enemy.y + enemy.height &&
+        player.y + player.height > enemy.y
+    ) {
+        alert("Game Over! Score: " + score);
+        document.location.reload();
+    }
+}
+
+function updateGame() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    drawPlayer();
+    drawEnemy();
+
+    enemy.y += enemy.speed;
+
+    if (enemy.y > 600) {
+        enemy.y = -100;
+        enemy.x = Math.random() * 340;
+        score++;
+    }
+
+    collision();
+
+    ctx.fillStyle = "white";
+    ctx.font = "20px Arial";
+    ctx.fillText("Score: " + score, 20, 30);
+
+    requestAnimationFrame(updateGame);
+}
+
+updateGame();
+</script>
+
+</body>
+</html>
